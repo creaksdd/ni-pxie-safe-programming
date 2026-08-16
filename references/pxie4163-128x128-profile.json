@@ -1,0 +1,44 @@
+{
+  "profile_name": "six-pxie4163-128x128-v1",
+  "switch_virtual_device": "Switch1014-2",
+  "column_state_prefix": "t",
+  "column_state_first": 0,
+  "column_state_last": 127,
+  "activation_state": "t999",
+  "acquisition_modules": {
+    "SMU0": 24,
+    "SMU1": 24,
+    "SMU2": 24,
+    "SMU3": 24,
+    "SMU4": 24,
+    "SMU5": 8
+  },
+  "programming_modules": {
+    "SMU0": 24,
+    "SMU1": 24,
+    "SMU2": 24,
+    "SMU3": 24,
+    "SMU4": 24,
+    "SMU5": 12
+  },
+  "row_channels": {
+    "switch10_r1": "SMU5/8",
+    "switch10_r0": "SMU5/9",
+    "switch14_r1": "SMU5/10",
+    "switch14_r0": "SMU5/11"
+  },
+  "r1_zero_channels": [
+    "SMU5/8",
+    "SMU5/10"
+  ],
+  "trigger_preference": "/SMU0/PXI_Trig4",
+  "trigger_fallback": "/SMU0/Engine0/SourceCompleteEvent",
+  "defaults": {
+    "column_current_limit_a": 0.00001,
+    "row_current_limit_a": 0.001,
+    "zero_tolerance_v": 0.05,
+    "zero_timeout_s": 2.0,
+    "zero_confirm_count": 2,
+    "initialization_delay_s": 2.0
+  }
+}

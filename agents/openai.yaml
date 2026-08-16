@@ -1,0 +1,4 @@
+interface:
+  display_name: "NI PXIe Safe Programming"
+  short_description: "Safely develop and validate NI PXIe Python workflows"
+  default_prompt: "Use $ni-pxie-safe-programming to implement this NI PXIe Python task with safe sequencing and verifiable tests."
