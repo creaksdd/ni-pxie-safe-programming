@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the bundled NI PXIe hardware profile without importing NI drivers."""
+"""Legacy 128/132 profile checker. Use validate_program.py for v2 144-channel plans."""
 
 from __future__ import annotations
 

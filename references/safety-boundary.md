@@ -1,49 +1,19 @@
-# Safety and Authorization Boundary
+# 硬件操作与安全退出
 
-## Permission matrix
+修改 Skill 或生成程序本身不触发硬件。启动应用、加载配置、单独连接 Switch 都不隐式开启 SMU 输出。用户已经授权且参数完整的操作继续执行；只有新的硬件操作范围或会影响输出的关键缺项需要确认。清理是已授权运行的一部分，不在异常发生时等待额外批准。
 
-| Action | Default | Required evidence or confirmation |
-|---|---|---|
-| Read source, configuration, logs, and documentation | Allowed | Keep secrets and unrelated files out of reports |
-| Edit code, tests, documentation, and package configuration | Allowed | Preserve user changes; verify edits |
-| Run unit tests, simulation, static audits, workbook validators | Allowed | State that no hardware was exercised |
-| NI System Configuration inventory queries | Allowed if read-only | Do not reset, reserve, rename, or configure hardware |
-| Open and immediately close NI-SE/NI-DCPower session for diagnostics | Allowed only when the diagnostic is provably read-only | No route connection, output enable, initiate, or voltage command |
-| Connect/disconnect a Switch route | Explicit current-task authorization required | Confirm virtual device, route/state, affected terminals, safe electrical state, and disconnect plan |
-| Enable SMU output, initiate output-capable session, or set nonzero voltage | Explicit current-task authorization required | Confirm resources/channels, voltage, polarity, current limit/range, timing, stop conditions, and safe shutdown |
+## 会话与切换
 
-Authorization is not transferable between tasks. A prior successful target run does not authorize a new live run.
+- 0 V 输出也在主动驱动，不能等同 output disabled；恒流 0 A 也不保证端子电压为 0 V。
+- 避免热切换：由适配器按源模式和接线先撤除激励、放电并测量确认安全端电压，再在合适时机禁用输出，切换路由。
+- 不通用地把恒流 setpoint 设成 0 就宣告可切换。需要改变模式或放电路径时遵循已验证驱动状态机及实际负载方案。
+- 未选通端点是悬空、保持电位还是接参考，必须由接线/配置明确指定；不得为了“不悬空”自动拼接输出源。
+- 不同时通过 NI-SE 和直接 NI-SWITCH 会话控制同一模块。SMU 会话也不得被编程/采集两个线程并发占用。
 
-## Preflight for an authorized live operation
+## 必须覆盖的退出路径
 
-1. Identify the exact chassis, devices, aliases, channels, Switch virtual device, and route/state.
-2. Confirm physical wiring against the current setup, not only a saved profile.
-3. Confirm voltage waveform, polarity, dwell, repetition, sample rate, current limits, voltage limits, and compliance response.
-4. Confirm all inactive terminals have a defined electrical state and nothing is left floating unintentionally.
-5. Confirm software stop behavior and a separate physical emergency/disconnect method.
-6. Confirm no competing LabVIEW, MAX test panel, Python process, or service owns the sessions.
-7. Perform a zero-voltage/low-risk commissioning step before the intended waveform when practical.
+在 finally 中对本次实际拥有的资源尽力完成：撤除激励 → 测量确认安全电压 → 按策略断开拥有的路由 → 关闭输出/终止任务 → 关闭会话。实际调用次序由驱动运行状态决定；失效会话不得被当作仍在运行而盲目测量。
 
-## Required shutdown order
+如果清零/确认失败，立即尝试关闭输出；是否可断开仍带载的路由取决于模块额定值及放电方案，不能继续普通写入。逐项记录 cleanup 失败，不因一项失败跳过其余可执行清理，不覆盖主错误。
 
-Implement cleanup in an idempotent `finally` path. Prefer this order when supported by the hardware and wiring:
-
-1. Stop new acquisition/programming work and prevent new nonzero commands.
-2. Command all owned SMU channels to 0 V.
-3. Measure/confirm zero within the configured tolerance and timeout when a session remains healthy.
-4. Disconnect Switch routes that must not persist.
-5. Disable all owned SMU outputs.
-6. Abort/exit initiated contexts as required by the driver.
-7. Close Switch and SMU sessions.
-8. Report every cleanup failure while preserving the initiating error.
-
-If the session is already broken, make best-effort calls and report that zero could not be confirmed. Never report a safe state merely because `close()` returned.
-
-## Evidence levels
-
-- **Static evidence:** source/config inspection only.
-- **Simulation evidence:** mock backend and deterministic test behavior.
-- **Driver-present read-only evidence:** runtimes load and sessions can be opened/closed without mutation.
-- **Target-hardware evidence:** actual chassis run with recorded resources, route readback, measured V/I, compliance, timing, and shutdown results.
-
-Keep these levels separate in reports. NI-SE readback confirms session routing state; it is not a continuity measurement. Software timing measurements do not prove deterministic synchronization.
+停止、桥接超时、compliance、测量 NaN/Inf、路由少连/多连和部分初始化异常都适用。软件停止不能替代物理断电手段。报告“无法确认”比虚报“已安全清零”更准确。

@@ -1,0 +1,39 @@
+{
+  "schema_version": 2,
+  "smus": [
+    {"id": "SMU0", "model": "PXIe-4163", "channels": 24},
+    {"id": "SMU1", "model": "PXIe-4163", "channels": 24},
+    {"id": "SMU2", "model": "PXIe-4163", "channels": 24},
+    {"id": "SMU3", "model": "PXIe-4163", "channels": 24},
+    {"id": "SMU4", "model": "PXIe-4163", "channels": 24},
+    {"id": "SMU5", "model": "PXIe-4163", "channels": 24}
+  ],
+  "switches": [
+    {"id": "MuxA", "model": "PXI-2533", "topology": "1-wire 4x64"},
+    {"id": "MuxB", "model": "PXI-2533", "topology": "1-wire 4x64"},
+    {"id": "MuxC", "model": "PXI-2533", "topology": "1-wire 4x64"}
+  ],
+  "terminals": ["DUT/pad_a", "DUT/pad_b"],
+  "wires": [
+    ["SMU0/0", "MuxA/r0"],
+    ["MuxA/c63", "MuxB/r3"],
+    ["MuxB/c0", "DUT/pad_a"],
+    ["SMU5/23", "MuxC/r2"],
+    ["MuxC/c63", "DUT/pad_b"]
+  ],
+  "routes": {
+    "via_two_matrices": [["MuxA/r0", "MuxA/c63"], ["MuxB/r3", "MuxB/c0"]],
+    "current_path": [["MuxC/r2", "MuxC/c63"]]
+  },
+  "channels": {
+    "SMU0/0": {"mode": "voltage", "limit_v": 1.0, "limit_a": 0.00001},
+    "SMU5/23": {"mode": "current", "limit_v": 1.0, "limit_a": 0.000001}
+  },
+  "repeat": 2,
+  "settle_s": 0.05,
+  "steps": [
+    {"id": "positive", "routes": ["via_two_matrices", "current_path"], "values": {"SMU0/0": 0.1, "SMU5/23": 0.0000001}, "hold_s": 0.2},
+    {"id": "negative", "routes": ["via_two_matrices", "current_path"], "values": {"SMU0/0": -0.1, "SMU5/23": -0.0000001}, "hold_s": 0.2},
+    {"id": "finish", "routes": ["via_two_matrices", "current_path"], "values": {"SMU0/0": 0, "SMU5/23": 0}, "hold_s": 0.1}
+  ]
+}

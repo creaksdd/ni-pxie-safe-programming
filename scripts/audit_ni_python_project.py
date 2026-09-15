@@ -29,14 +29,14 @@ class Check:
 
 CHECKS = (
     Check("NI-DCPower integration", (r"\bnidcpower\b", r"NI-?DCPower"), "Confirm supported driver/API version on target."),
-    Check("128/132 channel mapping", (r"SMU5/7", r"SMU5/11", r"132", r"128"), "Inspect exact ordering and duplicate rejection."),
+    Check("configurable channel mapping", (r"channels", r"channel_map", r"inventory"), "Verify six complete 24-channel modules and configured subsets; do not infer correctness from counts."),
     Check("current limit configuration", (r"current_limit", r"current_level", r"current_range"), "Verify it occurs before output enable."),
     Check("safe initial/return voltage", (r"zero_before", r"zero_after", r"confirm.*zero", r"zero_tolerance"), "Review every normal and exceptional exit."),
     Check("output enable/disable", (r"output_enabled", r"output_enable"), "Trace all paths to false/disabled cleanup."),
     Check("commit/initiate lifecycle", (r"\.commit\s*\(", r"\.initiate\s*\(", r"initiate\s*\("), "Verify documented driver order and context cleanup."),
     Check("measure/fetch", (r"\.measure", r"\.fetch", r"measure_multiple", r"fetch_multiple"), "Check timeout, finite values, and timestamp source."),
     Check("Switch validation/connect", (r"validate_states", r"validate.*route", r"is_connected", r"disconnect_all", r"\bconnect\b"), "Require validation/readback before nonzero output."),
-    Check("t0-t127/t999 states", (r"t127", r"t999"), "Check column selection versus simultaneous return semantics."),
+    Check("configurable routes", (r"routes", r"crosspoint", r"wires"), "Check physical endpoints, cross-module wires, and combined route conflicts."),
     Check("compliance handling", (r"compliance", r"in_compliance"), "Ensure compliance blocks further programming and enters cleanup."),
     Check("finally/cleanup", (r"\bfinally\s*:", r"safe_shutdown", r"cleanup"), "Preserve the primary error and aggregate cleanup failures."),
     Check("initialization delay", (r"initialization_delay", r"warm.?up", r"discard"), "Ensure discarded samples are excluded from formal records."),

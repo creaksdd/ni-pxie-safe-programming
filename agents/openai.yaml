@@ -1,4 +1,4 @@
 interface:
   display_name: "NI PXIe Safe Programming"
-  short_description: "Safely develop and validate NI PXIe Python workflows"
-  default_prompt: "Use $ni-pxie-safe-programming to implement this NI PXIe Python task with safe sequencing and verifiable tests."
+  short_description: "Concise Python GUIs for 144 SMU channels and PXI matrices"
+  default_prompt: "Use $ni-pxie-safe-programming to build or update a Python GUI for 144 SMU channels and PXI-2533 routing, retaining essential hardware checks without excessive defensive code."

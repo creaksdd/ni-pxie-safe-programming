@@ -1,5 +1,7 @@
 # Six-PXIe-4163 128x128 Device Profile
 
+Legacy profile only. For new 144-channel tasks use program-contract.md. The remaining SMU5 channels are physically available; the allocation below belongs only to the old wiring.
+
 This profile is specific to the user's current system. Reconfirm wiring and aliases on the target before any live operation.
 
 ## 128-channel acquisition mapping

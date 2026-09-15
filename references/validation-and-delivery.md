@@ -1,38 +1,37 @@
-# Validation and Delivery
+# 准确性与精简交付
 
-## Development-machine checks
+## 完成定义
 
-Run without NI hardware mutation:
+程序的准确性以可核对的输入、映射、执行轨迹及测试证明，不能用“找到关键词”或“编译成功”代替。先运行通用计划校验器，再检查实际生成程序是否执行同一份计划。
 
-1. `python -m compileall` on source and skill scripts.
-2. Focused unit tests for changed models, parsers, state machines, workers, and GUI logic.
-3. Full relevant test suite.
-4. Simulation tests for normal completion, stop, timeout, compliance, route mismatch, non-finite measurement, and cleanup failure.
-5. Hardware-profile validator.
-6. Voltage-workbook validator.
-7. Read-only static project audit.
-8. Portable/package smoke test with simulation and outputs disabled.
+## 必要测试（按本次变化选用）
 
-Report unavailable linters or dependencies accurately. Do not imply a tool ran if it was absent.
+- 完整 144 路：SMU0/0、SMU0/23、SMU1/0、SMU5/23 边界正确；测量身份/顺序不乱，144/子集长度准确。
+- 任意数量矩阵：r3/c63 合法，r4/c64 非法；跨模块硬接线纳入连通图。
+- 多个命名状态同时启用后的交叉点并集：重复连接、输出源直接短接、源对地直连、残留额外连接被识别。
+- 恒压/恒流正确使用 V/A 单位与相应 compliance，缺值、bool、NaN/Inf、越限、负等待、非法重复次数都拒绝。
+- 路由切换前 quiesce、先断后接、回读后输出；同路由连续步骤不重复 Connect。
+- stop、compliance、超时、坏测量、初始化一半失败、cleanup自身失败：后续无新的输出命令，所有已打开资源均尽力收尾。
+- 初始化延时样本（如实现）从正式数据中排除；严格同步（如要求）不得使用软件 fallback 冒充。
+- GUI：窗口缩放布局正常、后台采集不阻塞界面、停止按钮有效、重复开始不会创建竞争会话；控件设定与实际下发参数一致，显示通道身份与实测数据对应。
 
-## Required fault-injection assertions
+离线假后端需记录实际代码调用次序，用断言检查输出值和失败后的事件。仅对配置校验器自测不证明后端正确。可以采用独立生成的预期数据与故障注入来验证，而不是测试代码照抄实现逻辑。
 
-- No nonzero command occurs before route verification.
-- No output is enabled before current limit/range is configured.
-- Stop and exception enter cleanup once and are idempotent.
-- Zero confirmation timeout is reported and does not become “success”.
-- Compliance identifies affected channels and prevents further programming.
-- A Switch bridge timeout prevents SMU programming.
-- Cleanup attempts every remaining step even if an earlier cleanup step fails.
-- Restart restores parameters but does not reconnect routes or resume output.
-- Initialization-delay samples are excluded from formal records and exports.
+## 本 Skill 自检
 
-## Target-machine acceptance
+```powershell
+python -B scripts/test_validate_program.py
+python -B scripts/validate_program.py references/program-example.json --trace
+```
 
-Run only with explicit authorization and an agreed low-risk commissioning plan. Record the computer and driver versions, chassis/module identities, virtual-device states, channel map, wiring revision, limits, load, triggers, timing, measured V/I, compliance, zero confirmation, and all stop/cleanup results.
+仅当改动涉及旧兼容工具时，重跑旧 validator 的 --self-test 和旧模板。
 
-Use an oscilloscope or other independent measurement when timing or physical waveform shape is an acceptance criterion. Driver readback alone is insufficient.
+## 真机验收边界
 
-## Delivery report
+记录实际模块/别名、接线、驱动与位数、限值；小规模代表通道测量 V/I、compliance、回零、实际路由，再扩展到所有目标通道。必要时用独立仪器核实电压及同步。离线通过不保证未记录导线、DUT 参数、物理交叉点或目标驱动行为正确。
 
-Provide the versioned output paths, checksums when distributing portable packages, changed behavior, tests and evidence level, known limitations, target tests still required, safe startup/shutdown instructions, and parameter-storage location. Never label a package hardware verified until a target acceptance record exists.
+## 交付内容
+
+说明变更、GUI启动方式、输出路径、实际执行的测试、未验证项。新控制程序默认交付可运行 GUI、必要源代码/配置和简短使用说明；纯脚本只在用户明确要求时交付。日志平台、多种导出、EXE及 GitHub 发布按请求提供。局部修改不强制扩展功能或重构整个工程。
+
+检验过度防御：同一输入是否多层重复校验、同一异常是否重复捕获/弹窗、是否有无实际需要的自动恢复与备用后端。删除冗余实现，保留硬件保护和故障可见性。测试应覆盖真实操作与失败路径，不为每个简单包装函数机械添加测试。

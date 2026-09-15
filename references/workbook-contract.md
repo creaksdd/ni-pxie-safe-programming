@@ -1,5 +1,7 @@
 # 132-Channel Voltage Workbook Contract
 
+Legacy 132-channel format only; new variable-length 144-channel plans use program-contract.md and validate_program.py.
+
 ## Required structure
 
 - One active worksheet or CSV table.

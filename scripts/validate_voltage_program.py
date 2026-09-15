@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only validator for the 132-channel, 384-step voltage program contract."""
+"""Legacy 132-channel/384-step table checker. Use validate_program.py for v2 plans."""
 
 from __future__ import annotations
 
