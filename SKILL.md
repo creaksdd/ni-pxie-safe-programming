@@ -2,7 +2,7 @@
 name: ni-pxie-safe-programming
 description: Build and verify concise Python GUI control applications for six NI PXIe-4163 SMUs (144 channels) and configurable PXI-2533 matrices. Use for channel configuration, source/measure sequences, matrix routing, live measurements, NI driver integration, and existing control application fixes.
 metadata:
-  version: "2.1"
+  version: "2.2"
 ---
 
 # NI PXIe 可配置编程
@@ -23,7 +23,13 @@ metadata:
 
 界面围绕实际操作：设备/通道和矩阵路由选择、源测与时序参数、连接/开始/停止、运行状态和实际 V/I。按任务提供实时曲线、步骤编辑或表格导入；保留已有且用户需要的功能，包括144路显示、参数保存及可隐藏面板。控件可缩放，采集期间界面保持响应，停止按钮可用。
 
-GUI 通过后台工作线程执行阻塞的 NI 调用，使用信号回传数据；运行时不能重复启动或竞争同一硬件会话。简单任务只需窗口、工作线程/执行器、必要的驱动适配与配置，不强制多层架构。数据库、后台服务、插件系统、多格式导出和 EXE 打包只在任务需要时增加。
+GUI 通过后台工作线程执行阻塞的 NI 调用，使用信号回传数据；运行时不能重复启动或竞争同一硬件会话。简单任务只需窗口、工作线程/执行器、必要的驱动适配与配置，不强制多层架构。数据库、后台服务、插件系统和多格式导出只在任务需要时增加；便携 EXE 与 ZIP 按下述交付格式提供。
+
+## 默认输出目录与交付格式
+
+遵循用户参考工程 `E:\labview\PXIe4163_132CH_Programming_GUI_V1_7_0_20260807` 的三分区目录结构：`01_代码源工程`、`02_交付文件`、`03_技术文档`。新项目默认放在 `E:\labview\<项目名>_V<版本>_<YYYYMMDD>`，用户指定路径优先；参考目录只提供格式，不自动覆盖旧工程或沿用旧132路功能。
+
+交付前阅读 [准确性验收与交付布局](references/validation-and-delivery.md)，默认输出 GUI 源码、便携 EXE 文件夹、ZIP、必要示例及中文使用文档。保留旧版本，不复制参考工程的历史构建、缓存和虚拟环境。仅要求局部源码修改时不强制重新打包；完整新建/升级交付遵循此格式。
 
 ## 避免过度防御性编程
 
